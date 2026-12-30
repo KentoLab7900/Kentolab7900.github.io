@@ -1,0 +1,60 @@
+Option Explicit
+Declare PtrSafe Sub keybd_event Lib "user32.dll" (ByVal bVk As Byte, _
+                                                  ByVal bScan As Byte, _
+                                                  ByVal dwFlags As Long, _
+                                                  ByVal dwExtraInfo As Long)
+Const fKEYDOWN = &H1
+Const fKEYUP = &H2
+Const fKEYUP_DOWN = &H1 Or &H2
+
+Sub video_player()
+
+    '時計の時間を基準にし、時計がx秒経ったらシートのx / sec_per_sheet枚目が表示される、という動作をする。
+    '所謂予約みたいなもの。もしシートがずれても、ずれた分シートをジャンプし、自己修正できる。
+
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+
+    'sec_per_sheetは適宜、値を書き換える。データが重くてシート切替に時間が掛かる場合、値を大きくする。
+    'sec_per_sheetは何秒間隔でシートをコマ送りにするかの値。単位は[秒/シート]。
+    Const sec_per_sheet As Double = 1
+
+    '以下は書き換え不要｡
+
+    '[Now()]は1900年を0日として現在が何日目かを表す。単位は[日]。
+    '[Now()]の単位に合わせる為、sec_per_sheetの単位[秒/シート]を[シート/日]に変換する。
+    '1日は86400秒｡よって以下の変換をする。
+    Const sheet_per_day As Double = 86400 / sec_per_sheet
+
+    Dim sheet_address As Integer: sheet_address = 0
+    Dim cur_sheet_address As Integer: cur_sheet_address = 0
+    Dim ref_time As Double
+
+    'ref_timeはマクロ実行時の時間。
+    ref_time = [Now()]
+
+    Do While sheet_address <= ThisWorkbook.Sheets.Count
+        'DoEventsはSheets.Activateの直前でなければならない。でないと画面がチラつく。
+        DoEvents
+        
+        'sheet_addressはいずれcur_sheet_address + 1になる。その時のみ表示sheetを更新。
+        If cur_sheet_address <> sheet_address Then
+            Sheets(sheet_address).Activate
+            cur_sheet_address = sheet_address
+        End If
+        
+        'マクロ実行中に経過した時間からref_timeを引き算し、
+        'そこにsheet_per_dayを掛ければ、今表示すべきシートの番号が導き出される。
+        'sheet_addressはここで計算する。じゃないとラストで、存在しないシート数が指定されエラーが起きる。
+        sheet_address = Int(([Now()] - ref_time) * sheet_per_day)
+
+        'パソコン本体のスリープ防止用。keycode=0は裏技？
+        keybd_event 0, 0, 0, 0
+        keybd_event 0, 0, fKEYUP, 0
+    Loop
+    
+    '後始末。
+    Application.EnableEvents = True
+    Application.Calculation = xlCalculationAutomatic
+
+End Sub

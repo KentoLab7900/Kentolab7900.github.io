@@ -1,0 +1,1 @@
+certutil -encodehex C:\...\BadApple-00001.ppm C:\...\1.dmp 4

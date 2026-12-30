@@ -1,0 +1,3 @@
+@echo off
+for %%F in ("C:\...\*.ppm") do certutil -encodehex "%%F" "%%~dpnF.dmp" 4
+pause

@@ -1,0 +1,37 @@
+//バイナリーデータであるppmファイルを一つずつ、16進数のdmpファイルに変換する。変換前のファイルは残る。
+CONST project_path = input("プロジェクトフォルダを入力して下さい。") 
+DIM ppm_num = GETDIR(project_path + "\ppm")
+DIM ppm_cnt
+
+DOSCMD("md " + project_path + "\dmp")
+
+For ppm_cnt = 1 To ppm_num
+    DOSCMD("certutil -encodehex " + project_path + "\ppm\" + GETDIR_FILES[ppm_cnt - 1] + " " _
+    + project_path + "\dmp\" + ppm_cnt + ".dmp 4")
+
+    //スリープ防止用。
+    KBD(0)
+Next
+
+//1.xlsmというsub_macroを、フレーム作成用に準備している。それを必要数分、プロジェクトフォルダにコピーする。
+//パス指定を何度もやるのが面倒なので、ここでやってしまう。
+//一つのsubにフレームを大量に作成すると、VBAの動作が遅くなる。よって生成するフレーム数は、frame_per_subで制限。
+//例えばフレーム数が6501で、frame_per_sub = 100なら、コピペするsubは66個となる。
+CONST frame_per_sub = 100
+DIM dmp_num = GETDIR(project_path + "\dmp")
+DIM sub_cnt
+
+DOSCMD("md " + project_path + "\sub")
+
+ For sub_cnt = 1 To  CEIL(dmp_num / frame_per_sub)
+     DOSCMD("copy " + GET_CUR_DIR + "\1.xlsm " + project_path + "\sub\" + sub_cnt + ".xlsm")
+ next
+
+ //マスターマクロをプロジェクトフォルダにコピーする。パス指定を何度もやるのが面倒なので、ここでやってしまう。
+CONST make_master_num = 3
+DIM master_cnt
+
+ For master_cnt = 1 to make_master_num
+    DOSCMD("copy " + GET_CUR_DIR + "\master" + master_cnt + ".xlsm "_ 
+    + project_path + "\master" + master_cnt + ".xlsm")
+ next

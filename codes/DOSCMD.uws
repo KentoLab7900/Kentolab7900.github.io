@@ -1,0 +1,7 @@
+For ppm_cnt = 1 To ppm_num
+    DOSCMD("certutil -encodehex " + project_path + "\ppm\" + GETDIR_FILES[ppm_cnt - 1] + " " _
+    + project_path + "\dmp\" + ppm_cnt + ".dmp 4")
+
+    //スリープ防止用。
+    KBD(0)
+Next

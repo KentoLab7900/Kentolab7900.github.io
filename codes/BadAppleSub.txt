@@ -1,0 +1,148 @@
+Option Explicit
+Declare PtrSafe Sub keybd_event Lib "user32.dll" (ByVal bVk As Byte, _
+                                                  ByVal bScan As Byte, _
+                                                  ByVal dwFlags As Long, _
+                                                  ByVal dwExtraInfo As Long)
+Const fKEYDOWN = &H1
+Const fKEYUP = &H2
+Const fKEYUP_DOWN = &H1 Or &H2
+
+Sub frame_maker(ByVal dmp_path As String, ByVal start_frame As Integer, ByVal end_frame As Integer, _
+ByVal h_num As Integer, ByVal v_num As Integer, ByVal unnecessary_info As Integer)
+
+    'マクロの処理速度を上げる為、余計な機能をオフ。
+    Application.Interactive = False
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+
+    '以下、必要な変数と定数の宣言。
+    Dim h_cnt, v_cnt As Integer
+
+    '参照セルの指定に使う。
+    Dim i As Long
+
+    '配列の要素数の宣言に変数を使う場合、Redimのタイミングで宣言する必要がある。
+    'v_numとh_numはどうしても変数になってしまうので止むを得ない。
+    Dim R_prev(), G_prev(), B_prev() As Variant
+    ReDim R_prev(1 To v_num, 1 To h_num)
+    ReDim G_prev(1 To v_num, 1 To h_num)
+    ReDim B_prev(1 To v_num, 1 To h_num)
+    
+    Dim R, G, B As Variant
+
+    'RGB値0~255がround_Noの倍数になるように丸め込む。例えば7の倍数で丸め込む場合、
+    '0~255には7の倍数が36個なので、0も含めて色のパターンは256種類から37種類に減る。
+    '一つのbookで使える色は65,490種類までなので、この処置が必要。
+    Const R_round_No As Integer = 7
+    Const G_round_No As Integer = 6
+    Const B_round_No As Integer = 7
+
+    Dim paint_sheet As Worksheet
+    Dim data_sheet As Worksheet
+    Dim frame_cnt As Integer
+
+'''''''''''''''''''''''''''''''''''フレーム描画開始。''''''''''''''''''''''''''''''''''''''''''
+
+    ThisWorkbook.Activate
+
+    For frame_cnt = start_frame To end_frame
+
+        '最初の一枚だけ新規シートの準備と、セルの方眼紙化が必要。以降はシートコピーで済ます。
+        If frame_cnt = start_frame Then
+            '最初だけ配列の中身をgにする。16進数にgは存在しない為、最初だけ必ず差分が生まれる。
+            '一枚目のシートは差分が無い為、この処置をする。2枚目以降は差分のみ塗りつぶしの色を書き換える。
+            For v_cnt = 1 To v_num
+                For h_cnt = 1 To h_num
+                    R_prev(v_cnt, h_cnt) = "g"
+                    G_prev(v_cnt, h_cnt) = "g"
+                    B_prev(v_cnt, h_cnt) = "g"
+                Next h_cnt
+            Next v_cnt
+
+            '新規シート作成
+            ThisWorkbook.Sheets.Add after:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count)
+            Set paint_sheet = ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count)
+
+            '新規シートのセルを方眼紙化。
+            With paint_sheet
+                .Name = frame_cnt
+                .Range(paint_sheet.Rows(1), paint_sheet.Rows(v_num)).RowHeight = 0.75
+                .Range(paint_sheet.Columns(1), paint_sheet.Columns(h_num)).ColumnWidth = 0.08
+                .ScrollArea = "A1"
+                .Cells(1, h_num + 2).Select
+            End With
+        Else
+            '2枚目移行は、前回のシートをコピー。
+            ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count).Copy _
+            after=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count)
+            Set paint_sheet = ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count)
+            With paint_sheet
+                .Name = frame_cnt
+                .ScrollArea = "A1"
+                .Cells(1, h_num + 2).Select
+            End With
+        End If
+
+        '新しいデータを読み込み｡Visible = Falseにしないと、開く度にユーザー操作が邪魔される。
+        Workbooks.OpenText Filename:=dmp_path & frame_cnt & ".dmp", _
+        ConsecutiveDelimiter:=True, Space:=True
+        Windows(frame_cnt & ".dmp").Visible = False
+        Set data_sheet = Workbooks(frame_cnt & ".dmp").Sheets(1)
+
+        'セルの参照先iを初期化。
+        i = unnecessary_info
+
+        For v_cnt = 1 To v_num
+            For h_cnt = 1 To h_num
+            
+                R = data_sheet.Cells((i + 0) \ 16 + 1, (i + 0) Mod 16 + 1)
+                G = data_sheet.Cells((i + 1) \ 16 + 1, (i + 1) Mod 16 + 1)
+                B = data_sheet.Cells((i + 2) \ 16 + 1, (i + 2) Mod 16 + 1)
+
+                'if分の不等式は、現在のフレームと一個前のフレームとの差分比較。
+                '差分があるところのみ､塗りつぶしの色を変更する｡
+                If _
+                R_prev(v_cnt, h_cnt) <> R Or _
+                G_prev(v_cnt, h_cnt) <> G Or _
+                B_prev(v_cnt, h_cnt) <> B _
+                Then
+                    'セルを新しい色に塗りつぶし。
+                    paint_sheet.Cells(v_cnt, h_cnt).Interior.Color = RGB( _
+                    (WorksheetFunction.Hex2Dec(R) \ R_round_No) * R_round_No, _
+                    (WorksheetFunction.Hex2Dec(G) \ G_round_No) * G_round_No, _
+                    (WorksheetFunction.Hex2Dec(B) \ B_round_No) * B_round_No)
+
+                    '差分があるのでデータを更新。
+                    R_prev(v_cnt, h_cnt) = R
+                    G_prev(v_cnt, h_cnt) = G
+                    B_prev(v_cnt, h_cnt) = B
+
+                End If
+
+                i = i + 3
+
+            Next h_cnt
+        Next v_cnt
+
+        'パソコン本体のスリープ防止用。keycode=0は裏技？
+        DoEvents
+        keybd_event 0, 0, 0, 0
+        keybd_event 0, 0, fKEYUP, 0
+
+        'keycode=0の直後にファイルクロ－ズ。直前にやるとkeycodeが無視された。
+        Workbooks(frame_cnt & ".dmp").Close SaveChanges:=False
+
+    Next frame_cnt
+
+''''''''''''''''''''''''''''''''''''''''''''''後処理'''''''''''''''''''''''''''''''''''''''''''''
+    Application.EnableEvents = True
+    Application.Calculation = xlCalculationAutomatic
+    Application.ScreenUpdating = True
+    Application.Interactive = True
+
+    '上記のApplicationをアクティブにしてからsaveしないと、
+    'マスターでclose時にメッセージが出てマクロが止まってしまう。
+    ThisWorkbook.Save
+
+End Sub

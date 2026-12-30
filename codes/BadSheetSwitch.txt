@@ -1,0 +1,4 @@
+For n = 1 to 6576
+	Sheets(n).Activate
+	Sleep 1000 '1000ミリ秒=1秒
+Next n

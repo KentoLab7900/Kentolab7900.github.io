@@ -1,0 +1,103 @@
+Option Explicit
+
+Sub master()
+
+    'マクロの処理速度を上げる為、余計な機能をオフ。
+    Application.Interactive = False
+    Application.ScreenUpdating = False
+    Application.EnableEvents = False
+    Application.Calculation = xlCalculationManual
+
+    'master_nameは、ファイル名の末尾の数字。
+    Const master_name As Integer = 1
+
+    '縦ピクセルと横ピクセルの取得の為に、ppmファイルを一つ開く。
+    Dim ppm_name As String: ppm_name = Dir(ThisWorkbook.path & "\ppm\*00001.ppm")
+    Dim fso As FileSystemObject: Set fso = New FileSystemObject
+    Dim first_ppm As TextStream
+    Set first_ppm = fso.OpenTextFile(ThisWorkbook.path & "\ppm\" & ppm_name)
+
+    '1行目のP6は不要なのでskip。2行目のhとvの情報だけ抜き取る。
+    Dim second_line As String
+    first_ppm.SkipLine
+    second_line = first_ppm.ReadLine
+
+    '情報を抜き終わったらファイルを閉じる。TextStreamオブジェクトの初期化は必要らしい。
+    first_ppm.Close
+    Set first_ppm = Nothing
+
+    '縦ピクセルと横ピクセル取得。
+    Dim pixel() As String
+    pixel = Split(second_line, " ")
+
+    '配列のままでもいいけど、変数名で何の情報か分かるよう、一応分けておく。
+    Dim h_num, v_num As String
+    h_num = pixel(0)
+    v_num = pixel(1)
+
+    'dmpファイル冒頭の不要なデータを飛ばす為に、unnecessary_infoが必要。9はppmの識別子や改行など。
+    Dim unnecessary_info As Integer
+    unnecessary_info = Len(h_num) + Len(v_num) + 9
+
+    '各master_macroが、sub_macroのどこからどこまでを担当するか決める。
+    Dim start_sub As Integer
+    Dim end_sub As Integer
+    Dim sub_num As Integer: sub_num = 0
+    Dim sub_folda As String
+
+    'subマクロの数を数える際、一時記憶の隠しファイル~$.xlsmまで数えてしまう危険性有り。
+    'dirのオプションでvbNormalを選択し、標準ファイルだけ数える。(本当はfsoで一行で済ませたかった。)
+    sub_folda = Dir(ThisWorkbook.path & "\sub\*.*", vbNormal)
+    Do While sub_folda <> ""
+        sub_num = sub_num + 1
+        sub_folda = Dir()
+    Loop
+     
+    'マスターファイルは同時に３つ動かす。(同時処理による高速化が目的。)
+    '３つのmasterが、subのどこからどこまでを担当するかを決める。(start_subからend_subまで。)
+    Const master_num As Integer = 3
+    start_sub = (master_name - 1) * WorksheetFunction.RoundUp(sub_num / master_num, 0) + 1
+
+    If master_name < master_num Then
+        end_sub = master_name * WorksheetFunction.RoundUp(sub_num / master_num, 0)
+    ElseIf master_name = master_num Then
+        end_sub = sub_num
+    End If
+
+    'subを開き、フレーム作成用マクロframe_makerを呼び出す。
+    '一個のsub macroに作るフレームの合計。時たま書き換えが必要かも。
+    Const frame_per_sub As Integer = 100
+    Dim sub_cnt, start_frame, end_frame As Integer
+
+    For sub_cnt = start_sub To end_sub
+        
+        '各subが、frameのどこからどこまでを担当するかを決める。(start_frameからend_frameまで。)
+        start_frame = (sub_cnt - 1) * frame_per_sub + 1
+        If master_name = master_num And sub_cnt = end_sub Then
+            end_frame = fso.GetFolder(ThisWorkbook.path & "\ppm").Files.Count
+        Else
+            end_frame = sub_cnt * frame_per_sub
+        End If
+
+        '開いたsubをvisible=falseにするとsub内のマクロの.copyメソッドで失敗。
+        'xlminimizedすると、subを開く度に作業中のウィンドウに覆い被さってきて邪魔。
+        Call Application.Run("'" & ThisWorkbook.path & "\sub\" & sub_cnt & ".xlsm'!frame_maker", _
+        ThisWorkbook.path & "\dmp\", start_frame, end_frame, h_num, v_num, unnecessary_info)
+        
+        'subでsub自身を閉じるとmasterマクロが止まってしまう。なのでmasterで閉じる。
+        Workbooks(sub_cnt & ".xlsm").Close
+    Next sub_cnt
+
+    'fsoの初期化は必要らしい。
+    Set fso = Nothing
+
+    '後処理。
+    Application.EnableEvents = True
+    Application.Calculation = xlCalculationAutomatic
+    Application.ScreenUpdating = True
+    Application.Interactive = True
+
+    Application.Quit
+    ThisWorkbook.Close savechanges:=False
+
+End Sub
