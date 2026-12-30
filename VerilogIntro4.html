@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 4/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(4 of 6)</small></h2>
+            <h3>ストップウォッチ</h3>
+
+            <figure>
+                <video controls>
+                    <source src="videos/StopWatch.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>
+                   次はストップウォッチのVerilogソースコード。
+                </figcaption>
+
+                <pre><code class="language-verilog" data-src="codes/Stop_WatchMain.v"></code></pre>
+            </figure>
+
+            <figure>
+                <figcaption>
+                   こっちはおまけ機能。これもおまけのほうが気合入ってます。
+                </figcaption>
+
+                <pre><code class="language-verilog" data-src="codes/Stop_WatchSub.v"></code></pre>
+            </figure>
+
+            <p>
+                ストップウォッチはボタンを押すと時間を測り始め、もう一度ボタンを押すと時間を止めます。<br>
+                単純にクロック信号を数えて、数えた結果を表示するだけです。<br>
+                さすがにこれはシンプルに作れます。<br>
+                と見せかけてこれもややこしい処理が必要でした。
+            </p>
+
+            <h3>またチャタリングが立ち塞がる</h3>
+            <p>
+                設計前、ストップウォッチを舐め腐っていた筆者。<br>
+                楽勝ムードでガリガリとVerilogを書き進め、あっという間に試作を完成させました。<br>
+                動作も問題なし。<br>
+                ボタンを押せばしっかり時間を測り始めるし、しっかり止まる。<br>
+                <br>
+                12秒84、95秒56、3秒20、7秒08、32秒72、12秒14、5秒96、3秒32、7秒08、、、<br>
+                <br>
+                しかしここで、ある奇妙な事に気付きます。<br>
+                「小数第二位、偶数ばっかりじゃね?」<br>
+                <br>
+                何度やっても奇数が出ない。<br>
+                完全なる不具合です。<br>
+                原因にはチャタリングが絡んでいました。
+            </p>
+
+            <figure>
+                <figcaption>
+                    筆者のソースコードはチャタリング除去のために、サンプリング周期を20ミリ秒に設定していました。<br>
+                    この設定のもとでボタンを2回押すとこうなります。    
+                </figcaption>
+
+                <img src="images/ButtonDouble.jpg">
+            </figure>
+
+            <p>
+                図の場合1回目は20ミリ秒で、2回目は100ミリ秒で押されたと判定されます。<br>
+                これがストップウォッチだとしたら、測った秒数は100ミリ秒-20ミリ秒=80ミリ秒=0秒08です。<br>
+                小数第二位が偶数です。<br>
+                これは偶然ではありません。<br>
+                いかなるタイミングで押しても偶数になります。<br>
+                120ミリ秒付近で押しても120-20=100ミリ秒=0秒10だし、140ミリ秒で押しても140-20=120ミリ秒=0秒12です。<br>
+                ボタンの動きを20ミリ秒(=0秒02)刻みで判定しているがゆえ、計測時間は0秒02刻みでしか増やせないのです。<br>
+                <br>
+                サンプリング周期を10ミリ秒にすればひとまず解決します。<br>
+                しかしチャタリングは数ミリ秒続く現象。<br>
+                10ミリ秒を超えてくる可能性は全然あります。<br>
+                設計思想としても非常にダサいので却下。<br>
+                別の方法を考えます。
+            </p>
+
+            <figure>
+                <figcaption>
+                   悩んだ末に思い付いたのがこれ。(元のコードをちょっと簡略化)
+                </figcaption>
+
+                <pre><code class="language-verilog" data-src="codes/Stop_WatchMainPart.v"></code></pre>
+            </figure>
+
+            <p>
+                BTN_Uがボタン信号を表しています。<br>
+                このコードでは、BTN_Uが押されてから20ミリ秒後に動作を開始します。<br>
+                20ミリ秒遅れてストップウォッチが動き出すということです。<br>
+                一見すると20ミリ秒の測定誤差が生まれる気がします。<br>
+                でも大丈夫です。<br>
+                ストップウォッチが止まるのも20ミリ秒遅れなので。<br>
+                打ち消し合って誤差は消えます。<br>
+                <br>
+                ではさきほどの「偶数しか出ない問題」はどう解決しているか。<br>
+                チャタリングが始まる瞬間を捕らえることで解決しています。<br>
+                これまでのコードでは、サンプリング周期20ミリ秒で信号を見張っていました。<br>
+                今回はクロック信号10ナノ秒で見張っています。<br>
+                (10ナノ秒でいいの?と思うかもですが、大丈夫なように設計してます。)<br>
+                チャタリングの始まりを捕らえることができます。<br>
+                その瞬間は正真正銘、BTN_Uが押された瞬間です。<br>
+                BTN_Uの1回目と2回目、ともに10ナノ秒の精度で測っていることになります。<br>
+                ストップウォッチの計測時間も精度10ナノ秒です。<br>
+                0秒01を測ることなんて楽勝なわけです。<br>
+                当然、少数第二位に奇数が出てきてくれます。<br>
+                <br>
+                さらにこのコードは、チャタリングも上手くかわしています。<br>
+                BTN_Uを押してから実際に動作するまでに20ミリ秒あります。<br>
+                これはチャタリングを落ち着かせるための時間です。<br>
+                チャタリングが落ち着くまで、BTN_Uの信号をせき止めておくイメージです。<br>
+                悪影響を回避できます。<br>
+                正直こっちの設計のほうが、サンプリング周期20ミリ秒より万能なんじゃないかと思います。<br>
+                (と思って調べたら、やはりこのやり方のほうが主流みたいです。サンプリング周期20ミリ秒のほうは、入門として丁度いいから多くの資料に載ってるみたいです。)<br>
+                <br>
+                20ミリ秒を打ち消すとか、チャタリングの1発目を捕らえるとか、チャタリング除去の別手法とか、よく自力で思いついたなと感心します。<br>
+                4年前(2022年)のけんと君は、実は頭が良かったのかもしれません。
+            </p>
+
+            <details>
+                <summary>具体的に知りたい人向け</summary>
+                <figure>
+                    <figcaption>
+                    コードの動きを淡々と説明します。かなり難しいです。
+                    </figcaption>
+
+                    <pre><code class="language-verilog" data-src="codes/Stop_WatchMainPart.v"></code></pre>
+                </figure>
+
+                <p>
+                    BTN_Uを20ミリ秒以上押すとします。<br>
+                    BTN_U=1になります。<br>
+                    Watch_Chattering_Removalのカウントアップが始まります。<br>
+                    チャタリング中なのでBTN_U=0になる時もあります。<br>
+                    そうするとWatch_Chattering_Removalのカウントアップが一時的に止まります。<br>
+                    でも、人間がボタンを押し続けているので、カウントアップはすぐに再開されます。<br>
+                    Watch_Chattering_Removal=2000000(20ミリ秒)でカンストします。<br>
+                    クロック信号の周期1個分だけ、Watch_Chattering_Removal=1999999になる瞬間があります。<br>
+                    そのときは約20ミリ秒経っているので、BTN_U=1で安定しています。<br>
+                    if(BTN_U == 1'b1 && Watch_Chattering_Removal == (Chattering_Removal_Cycle - 1'b1))が起動します。<br>
+                    1回だけです。<br>
+                    Watch_Run_Stop=1に立ち上がります。<br>
+                    ストップウォッチのスタートの合図です。<br>
+                    後段の時間計測へと進んでいきます。<br>
+                    <br>
+                    次にBTN_Uを離します。<br>
+                    BTN_U=0になります。<br>
+                    Watch_Chattering_Removal=0になります。<br>
+                    Watch_Run_Stop以外、全て初期状態に戻ります。<br>
+                    ストップウォッチの時間計測は進み続けます。<br>
+                    <br>
+                    再びBTN_Uを押します。<br>
+                    さっきと同じ流れで、今度はWatch_Run_Stop=0に立ち下がります。<br>
+                    ストップウォッチが止まります。<br>
+                    BTN_Uを離します。<br>
+                    BTN_U=0になります。<br>
+                    Watch_Chattering_Removal=0になります。<br>
+                    Watch_Run_Stop=0になってます。<br>
+                    全てが初期状態に戻ります。
+                </p>
+            </details>
+
+            <h3>おまけ機能</h3>
+            <p>
+                今回のおまけ機能は、緑LEDのグラデーション点滅です。<br>
+                これは面白い設計をしているので解説します。<br>
+                <br>
+                緑LEDは0Vのとき消灯、1V(ホントは3.3V)のとき点灯します。<br>
+                掛ける電圧を小さくすれば弱く光ります。<br>
+                じゃあ今回のグラデーションも電圧値を変えて作ってるのかというと、そうではありません。<br>
+                <br>
+                Verilogで作る回路は、実は全てデジタル回路です。<br>
+                信号は1と0しかありません。<br>
+                電圧値でいうと3.3Vと0Vしかありません。<br>
+                1.5Vだけ掛ける、みたいなことができません。<br>
+                ゆえに、光の強弱を調節することもできません。<br>
+                ではどうやっているか?
+            </p>
+
+            <figure>
+                <figcaption>こうやってます。</figcaption>
+
+                <img src="images/DutyCycle.jpg">
+            </figure>
+
+            <p>
+                3.3Vの電圧値は変えられませんが、電圧を掛ける時間は自在に変えられます。<br>
+                点灯時間の割合を減らしていけば、少しずつ暗くしていくことができます。<br>
+                <br>
+                ちなみに周期10ミリ秒より速い点滅は、人間の目には光り続ける連続光のように見えます。<br>
+                消灯している区間を感知できないのです。<br>
+                一番上の波形なんてほとんど消灯してばっかりですが、人の目には弱い連続光に見えます。<br>
+                <br>
+                パソコンやスマホ画面も実は点滅しています。<br>
+                点滅周期が速すぎて感知できないだけです。
+            </p>
+
+            <nav class="page-navigation">
+                <a href="VerilogIntro3.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="VerilogIntro1.html">1</a>
+                    <a href="VerilogIntro2.html">2</a>
+                    <a href="VerilogIntro3.html">3</a>
+
+                    <span class="current-page" aria-current="page">4</span>
+
+                    <a href="VerilogIntro5.html">5</a>
+                    <a href="VerilogIntro6.html">6</a>
+                </div>
+
+                <a href="VerilogIntro5.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

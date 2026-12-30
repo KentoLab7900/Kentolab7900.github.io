@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 6/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(6 of 8)</small></h2>
+            <h3>5.画面録画</h3>
+            <p>
+                ドットアートをシートに描き込んだら、今度は画面録画です。<br>
+                <br>
+                完成したシートを1枚1枚切り替えていきます。<br>
+                パラパラ漫画と同じ要領でアニメーションができます。<br>
+                その様子を画面録画します。<br>
+                <br>
+                本家さんの動画は30フレーム/秒です。<br>
+                1秒間に30枚のシートを切り替えないといけない、ということです。<br>
+                パソコンのスペック的に無理です。<br>
+                <br>
+                諦めて1秒に1枚のペースで録画します。<br>
+                あとでShotcutで30倍速にして帳尻を合わせます。<br>
+                動画編集ソフトを使うのは普通に反則なんですが、無理なものは無理なので仕方ない。
+            </p>
+
+            <figure>
+                <figcaption>シート切り替えもVBAで行います。組んだマクロは以下の通り。</figcaption>
+                <pre><code class="language-vba" data-src="codes/SheetSwitch.txt"></code></pre>
+            </figure>
+
+            <p>
+                マクロの実行開始から秒数を測り、その秒数をそのままシートのアドレス指定に使っているのがミソです。<br>
+                1秒経ったらシート1表示、<br>
+                2秒経ったらシート2表示、<br>
+                3秒経ったら・・・といった具合です。<br>
+                これなら何秒経っても絶対にズレません。
+            </p>
+
+            <details>
+                <summary>
+                    Q.ループ文の中でSleep 1000を使う方法はだめなのか？<br>
+                    　A.だめ。終盤で音ズレが訪れる。
+                </summary>
+
+                <figure>
+                    <figcaption>
+                        1秒に1回のペースで動作させろと言われたら、パッと思いつくのはこれ。
+                    </figcaption>
+
+                    <pre><code class="language-vba" data-src="codes/BadSheetSwitch.txt"></code></pre>
+                </figure>
+
+                <p>
+                    でもこれはだめです。<br>
+                    Sleepだけでなく、Sheets(n).Activateの実行にも時間が必要だからです。<br>
+                    (ついでにnのインクリメントにも時間が必要)<br>
+                    <br>
+                    仮に0.001秒かかるとしたら、1ループは1+0.001=1.001秒です。<br>
+                    1ループを1秒ジャストで済ませたいのに0.001秒の誤差です。<br>
+                    つまり0.001秒の音ズレです。<br>
+                    ループは6576回なので最後には0.001×6576= 6.576秒も音ズレします。<br>
+                    映像作品として成立しません。<br>       
+                    <br>
+                    はなから0.001秒誤差があることを見越してSleep 999にする手もあります。<br>
+                    が、パソコンの処理速度は一定ではないので、あまり賢い案とは言えません。
+                </p>
+            </details>
+
+            <figure>
+                <figcaption>マクロを実行すると、映像のようにExcelが動作します。</figcaption>
+                <video controls>
+                    <source src="videos/FrameByFrame.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <p>
+                これを画面録画すればいいわけです。<br>
+                録画に使うアプリはなんでもいいですが、筆者は「Xbox Game Bar」を使いました。<br>
+                「Windowsキー + G」同時押しでなんか変な画面が出てくるはず。(Macだとできません。)
+            </p>
+
+            <nav class="page-navigation">
+                <a href="BadApple5.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+                    <a href="BadApple2.html">2</a>
+                    <a href="BadApple3.html">3</a>
+                    <a href="BadApple4.html">4</a>
+                    <a href="BadApple5.html">5</a>
+
+                    <span class="current-page" aria-current="page">6</span>
+                    
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple7.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

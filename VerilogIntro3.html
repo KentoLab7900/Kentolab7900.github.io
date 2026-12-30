@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 3/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(3 of 6)</small></h2>
+
+            <h3>カウンタ</h3>
+            <figure>
+                <video controls>
+                    <source src="videos/Counter.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>
+                    カウンタのVerilogソースコード。こいつを電気回路に叩き込むとカウンタとして動きます。
+                </figcaption>
+
+                <pre><code class="language-verilog" data-src="codes/CounterMain.v"></code></pre>
+            </figure>
+
+            <figure>
+                <figcaption>
+                    こっちはおまけ機能のVerilogソースコード。(なんでおまけのほうが長いんだろう・・・。)
+                </figcaption>
+                    
+                <pre><code class="language-verilog" data-src="codes/CounterSub.v"></code></pre>
+            </figure>
+
+            <p>
+                カウンタはボタンを押すと数値が上がっていきます。<br>
+                とてもシンプルな動作です。<br>
+                動きはシンプルなくせに、設計はやたら複雑です。<br>
+                越えないといけないハードルが2つあるからです。<br>
+                キーワードはチャタリングとワンパルスです。
+            </p>
+
+            <h3>チャタリング</h3>
+            <p>
+                ボタンを1回押すと数値が1増えます。<br>
+                当たり前の動作です。<br>
+                ところがこれ、ホントは当たり前のことではありません。<br>
+                なんの工夫も無しだと、ボタンを1回押しただけで数値が5~6くらい増えます。<br>
+                原因はチャタリングです。<br>
+                <br>
+                ボタンを押すとカチッと音がします。<br>
+                金属同士が激突する音です。<br>
+                金属はぶつかった衝撃で跳ね返り、弾性でまた激突し、また跳ね返ります。<br>
+                これが一瞬のうちに起きます。<br>
+                ボタンが高速連打されたのと同じです。<br>
+                これをチャタリングと言います。<br>
+                これのせいで数値が一気に増えます。
+            </p>
+
+            <figure>
+                <figcaption>
+                    チャタリングの無い理想の波形。
+                </figcaption>
+                    
+                <img src="images/NoChattering.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    現実。
+                </figcaption>
+                    
+                <img src="images/Chattering.png">
+            </figure>
+
+            <p>
+                チャタリング中は電圧が掛かる掛からないを高速で繰り返します。<br>
+                なので波形はグチャグチャッとなります。<br>
+                数ミリ秒続きます。<br>
+                <br>
+                ボタンの信号はクロック信号が見張っています。<br>
+                周期10ナノ秒なので、10ナノ秒に1回のペースでボタン信号の変化を見ます。<br>
+                (こういう周期をサンプリング周期と言います。)<br>
+                数ミリ秒の誤動作は絶対にバレます。<br>
+                逃れられません。<br>
+                ではどうするか？<br>
+                もっと周期の長い信号に、ボタン信号の見張り役をやってもらえばいいのです。
+            </p>
+
+            <figure>
+                <figcaption>
+                    例えば見張り役のサンプリング周期を5ミリ秒とします。<br>
+                    見張りのタイミングを黄色線で表すとこんな感じ。
+                </figcaption>
+                    
+                <img src="images/ChatteringRemoval.png">
+            </figure>
+
+            <p>
+                今回はサンプリングでうっかりチャタリングの区間を踏んでしまったとします。<br>
+                一番嫌なケースです。<br>
+                <br>
+                0ms付近の黄色線は青線の0Vをサンプリングしています。<br>
+                5ms付近の黄色線はチャタリングを踏んでいます。?Vとします。<br>
+                次の黄色線は青線の1V、その次も1V、最後の線は0Vをサンプリングしています。<br>
+                結果を並べると、<br>
+                <br>
+                0→?→1→1→0<br>
+                <br>
+                です。<br>
+                ?=1の場合は0→1→1→1→0、<br>
+                ?=0の場合は0→0→1→1→0です。<br>
+                どっちのパターンも0→1の変化は1か所だけです。<br>
+                立ち上がりが1か所だけ、ということです。<br>
+                この1か所だけを数えればカウントは1だけ増えます。<br>
+                ボタンを押した回数である1回と一致します。
+            </p>
+
+            <h3>ワンパルス</h3>
+            <p>
+                チャタリングが解決してめでたしめでたし。<br>
+                と行きたいところですが、まだハードルがあります。
+            </p>
+
+            <figure>
+                <figcaption>
+                    ボタン信号の立ち上がりを1回数えればいいのでこうしたいところ。
+                </figcaption>
+                    
+                <pre><code class="language-verilog" data-src="codes/CountIncorrect.v"></code></pre>
+            </figure>
+            
+            <p>
+                しかしこれは良くない設計です。<br>
+                posedgeのトリガーはクロック信号に統一しないとダメ、という原則があるからです。<br>
+                筆者のソースコードにも、この良くない設計が紛れています。<br>
+                不具合が起きてないからほったらかしですが、ホントは要修正箇所です。<br>
+            </p>
+
+            <figure>
+                <figcaption>
+                    とにかくposedgeのトリガーはCLKに統一します。<br>
+                    こうしてみましょう。しかしこれもダメです。
+                </figcaption>
+                    
+                <pre><code class="language-verilog" data-src="codes/CountIncorrect(1).v"></code></pre>
+            </figure>
+
+            <figure>
+                <figcaption>
+                    ボタンを押すのは人間の操作です<br>
+                    数秒間押すこともあるでしょう。<br>
+                    信号はこうやって横に伸びてます。
+                </figcaption>
+                    
+                <img src="images/ButtonSignal.png">
+            </figure>
+
+            <p>
+                ボタン信号が1Vのとき、ButtonSignal=1です。<br>
+                if文の条件を満たすのでcountが増えます。<br>
+                しかし1増えて終わりではありません。<br>
+                10ナノ秒に一回のペースで増え続けてしまいます。<br>
+                1秒押しただけで1億回カウントが増えます。<br>
+                まったく正しい動作ではありません。<br>
+                <br>
+                そこで登場するのがワンパルスです。<br>
+                ワンパルスは一瞬だけ立ち上がる信号です。<br>
+                今回で言うと、クロック信号の1周期分だけ立ち上がってすぐ0に戻る信号です。<br>
+                ボタン信号をワンパルス化してしまう、というのが解決策です。<br>
+                <br>
+                ワンパルスの作り方を雑に説明します。<br>
+                ボタン信号の立ち上がりに対して、(クロック信号の1周期分)遅れて立ち上がる信号を作ります。<br>
+                それらの信号を論理積で良い感じに束ねると、ボタン信号のワンパルスが出力できます。<br>
+                ソースコードでいうと、Counter_BTN_U_Chattering_Removal_BufferとかCounter_BTN_U_One_Pulseでそれをやってます。
+            </p>
+
+            <figure>
+                <figcaption>
+                    横に伸びっ放しだったボタン信号が、
+                </figcaption>
+                    
+                <img src="images/OnePulseBefore.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    こうなります。
+                </figcaption>
+                    
+                <img src="images/OnePulseAfter.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    このワンパルスを使ってVerilogを書くとこんな感じ。<br>
+                    これは上手くいきます。
+                </figcaption>
+                    
+                <pre><code class="language-verilog" data-src="codes/CountCorrect.v"></code></pre>
+            </figure>
+
+            <p>
+                
+                クロック信号が立ち上がるとalways文が起動します。<br>
+                このとき、ボタン信号のワンパルスが立ち上がっていればif文が起動し、countを1増やします。<br>
+                次のクロック信号の立ち上がりではワンパルスは絶対に立ち下がっています。<br>
+                なぜならワンパルスだから。<br>
+                if文は起動せず、countは増えません。<br>
+                以降、ワンパルスが立ち下がったままなのでcountはこれ以上増えません。<br>
+                ボタンを押した回数は1回で、countの増え方も1。<br>
+                合っています。
+            </p>
+
+            <h3>おまけ機能</h3>
+            <p>
+                おまけ機能は緑のLEDを光らせるやつです。<br>
+                完全なるおまけなので解説はしません。<br>
+                カウンタ本体より複雑なことしてます。<br>
+                たかがおまけに命かけ過ぎです。
+            </p>
+
+            <nav class="page-navigation">
+                <a href="VerilogIntro2.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="VerilogIntro1.html">1</a>
+                    <a href="VerilogIntro2.html">2</a>
+
+                    <span class="current-page" aria-current="page">3</span>
+
+                    <a href="VerilogIntro4.html">4</a>
+                    <a href="VerilogIntro5.html">5</a>
+                    <a href="VerilogIntro6.html">6</a>
+                </div>
+
+                <a href="VerilogIntro4.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 4/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(4 of 8)</small></h2>
+            <h3>3.ppmファイルをダンプファイルに変換</h3>
+
+            <figure>
+                <figcaption>
+                    試しにppmファイルを一つ開いてみます。<br>
+                    するとご覧のとおり、文字化けしています。
+                </figcaption>
+            <img src="images/PPMGibberish.png">
+            </figure>
+
+            <p>
+                画像データを無理やりメモ帳で開くとこうなります。<br>
+                Excelで開いても同様のことが起きます。<br>
+                文字化けデータをExcelに理解させるのはさすがに厳しいです。
+            </p>
+
+            <figure>
+                <figcaption>
+                    そこで、コマンドプロンプトのcertutil(サートユーティル、サーテューティル)コマンドを使います。<br>
+                    certutilを雑に説明すると、文字化けを直すコマンドです。
+                </figcaption>
+
+                <pre><code class="language-dos" data-src="codes/Certutil.txt"></code></pre>
+            </figure>
+
+            <p>
+                
+            </p>
+
+            <details>
+                <summary>分かりにくく説明すると...</summary>
+                
+                <p>
+                    画像データをバイナリーデータ(2進数データ)として解析し、<br>
+                    そのバイナリーデータをテキストデータに変換するコマンドです。(は?)<br>
+                    つまり電圧のオンオフで表された、いわば人間にもExcelにも理解できない状態のデータを、<br>
+                    人間やExcelが理解できるよう文章に起こすコマンドです。(伝われ)
+                </p>
+            </details>
+            
+            <figure>
+                <figcaption>まあとにかくご覧の通り中身がキレイになります。</figcaption>
+                <img src="images/dmp.png">
+            </figure>
+
+            <p>
+                こんなふうにバイナリーデータを文字に起こしたものをダンプファイルと呼びます。<br>
+                今回は16進数表記なので16進ダンプファイルと言います。<br>
+                ただの数字の羅列に見えますが、その正体は画像です。
+                
+            </p>
+
+            <figure>
+                <figcaption>これを行区切りとスペース区切りでExcelで開くとこうなります。</figcaption>
+                <img src="images/dmpExcel.png">
+            </figure>
+            <p>
+                データ1つ1つがうまくセルに入っています。<br>
+                ExcelにはVBAというプログラミング言語が搭載されています。<br>
+                VBAはセルを指定して、そのセルのデータを取得、という動きが大の得意です。<br>
+                つまり最高の状態です。
+            </p>
+
+            <p>
+                このまま先へ進みましょう、と言いたいところなんですが1つ問題が。<br>
+                先ほどのcertutilコマンド、実は1度に1つのファイルしか変換できません。<br>
+                変換したいファイルは6576個もあります。<br>
+                同じコマンドを6576回も送るなんてやってらんねーです。<br>
+                1回のコマンドでなんとかしたい・・・。<br>
+                でもそんなものコマンドプロンプトには無い・・・。(あります)<br>
+                こんな時はUWSCの出番です。
+            </p>
+
+            <p>
+                UWSCはかつて、パソコンの操作を自動化させるRPAという分野で重宝されたプログラミング言語です。<br>
+                現在は開発者が行方不明でサポートが切れており、使用は非推奨の状態です。<br>
+                しかしそんなことを知らなかった筆者はゴリゴリにスクリプトを組んじゃいました。<br>
+            </p>
+
+            <pre><code class="language-uwsc" data-src="codes/make_dmp_and_macro.uws"></code></pre>
+
+            <figure>
+                <figcaption>重要なのは以下の部分だけ。</figcaption>
+                <pre><code class="language-uwsc" data-src="codes/DOSCMD.uws"></code></pre>
+            </figure>
+
+            <p>
+                DOSCMDはドスコマンドと読みます。<br>
+                コマンドプロンプトに直接アクセスして命令文を送れます。<br>
+                これでさっきのcertutilを送ってます。<br>
+                <br>
+                そのDOSCMDをForとNextでサンドイッチしてます。<br>
+                Forはプログラミングで最も頻出の構文(シンタックス)、ループ文です。<br>
+                Forで挟んだ文を指定した回数実行してね、終わるまでループしてね、っていうヤツです。<br>
+                ループの回数を6576回に指定すれば、certutilを6576回送れます。<br>
+                これで全ての画像をダンピングできます。やっと先に進めます。
+            </p>
+
+            <details>
+                <summary>スクリプトなんていらなかった・・・</summary>
+                <p>
+                    この記事を書いてるときに知ったんですが、certutilで複数ファイルを一気に変換するコマンド、実はありました。<br>
+                </p>
+
+                <figure>
+                    <figcaption>下記をファイル名「convert.bat」とかでメモ帳に保存して、</figcaption>
+                    <pre><code class="language-dos" data-src="codes/ForDoCertutil.txt"></code></pre>
+                </figure>
+
+                <figure>
+                    <figcaption>
+                        コマンドプロンプトに下記を打ち込んでEnterで終わりでした。<br>
+                        スクリプトを組むより断然こっちのほうが速いし簡単です。
+                    </figcaption>
+
+                    <pre><code class="language-dos" data-src="codes/Convert.txt"></code></pre>
+                </figure>
+
+                <p>
+                    別にUWSC使った目的はCertutilだけじゃないですし、ぜんっぜん悔しくないですけどね。(震え声)
+                </p>
+            </details>
+
+            <nav class="page-navigation">
+                <a href="BadApple3.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+                    <a href="BadApple2.html">2</a>
+                    <a href="BadApple3.html">3</a>
+
+                    <span class="current-page" aria-current="page">4</span>
+                    
+                    <a href="BadApple5.html">5</a>
+                    <a href="BadApple6.html">6</a>
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple5.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>a
+    </body>
+</html>

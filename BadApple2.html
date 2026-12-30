@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 2/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(2 of 8)</small></h2>
+            <h3>1.本家のデータを取ってくる</h3>
+            <p>
+                とにもかくにも本家さんの動画データを取ってこないと話になりません。<br>
+                本家さんの動画をダウンロードせねば。
+            </p>
+            
+            <p>
+                いくつかのまとめサイトでダウンロードツールを探してみました。
+            </p>
+
+            <ul>
+                <li>
+                    <a href="https://jp.ifonetool.com/video-downloading-tips/save-niconico-video/"
+                    target="_blank" rel="noopener noreferrer">
+                        ニコニコ動画のダウンロード方法5選！PC・スマホ対応【検証済み】
+                    </a>
+                </li>
+
+                <li>
+                    <a href="https://www.noteburner.jp/video-tips/how-to-download-niconico-videos.html"
+                    target="_blank" rel="noopener noreferrer">
+                        【2026年版】ニコニコ動画ダウンロード方法｜保存できない原因と対処法も解説
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="https://keepstreams.jp/how-to-download-nicovideo"
+                    target="_blank" rel="noopener noreferrer">
+                        ニコニコ動画をダウンロードする方法｜Nicozon・PC・スマホで保存する方法とMP4保存を徹底解説
+                    </a>
+                </li>
+            </ul>
+
+            <p>
+                筆者は試しに「nico downloader」を使ってみました。<br>
+                まとめサイトの言う通りに設定して、
+                <a href="https://www.nicovideo.jp/watch/sm8628149"
+                   target="_blank" rel="noopener noreferrer">
+                    【東方】Bad Apple!!　ＰＶ【影絵】
+                </a>
+            に飛んで、ダウンロードボタンぽちっ。
+            </p>
+
+            <figure>
+                <figcaption>
+                    ・・・上手くいきました。
+                    ダウンロードフォルダに保存されているので成功です。
+                </figcaption>
+                
+                <img src="images/DownloadSuccess.png">
+            </figure>
+
+            <details>
+                <summary>注意</summary>
+                <p>
+                    ちなみにニコニコの動画をダウンロードする際は、
+                </p>
+
+                <ul>
+                    <li>それが違法動画と知っていながらダウンロードしないこと</li>
+                    <li>著作権で守られた動画(アニメや映画)をダウンロードしないこと</li>
+                    <li>その他、動画の作者が定める利用規約に抵触しないこと</li>
+                </ul>
+
+                <p>
+                    等々のルールがあるらしいです。これで全部じゃないかもです。要注意です。
+                </p>
+            </details>
+
+            <nav class="page-navigation">
+                <a href="BadApple1.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+
+                    <span class="current-page" aria-current="page">2</span>
+
+                    <a href="BadApple3.html">3</a>
+                    <a href="BadApple4.html">4</a>
+                    <a href="BadApple5.html">5</a>
+                    <a href="BadApple6.html">6</a>
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple3.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

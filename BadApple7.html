@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 7/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(7 of 8)</small></h2>
+            <h3>6.編集して完成</h3>
+            <p>
+                画面録画まで完了したら、あとはShotcutでの作業です。<br>
+                録画データをShotcutに取り込んで30倍速にします。
+            </p>
+
+            <figure>
+                <figcaption>前ページにあったコマ送り映像を30倍速するとこんな感じ。</figcaption>
+                <video controls>
+                    <source src="videos/30xSpeed.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <p>
+                この映像はシート100枚を消費して3秒ちょっと。<br>
+                完成品はシート6576枚で3分39秒の動画になります。<br>
+            </p>
+
+            <p>
+                倍速にできたら余分なトラックをカットし、本家さんの楽曲トラックを合成し、動画ファイルとして出力します。<br>
+                これにてようやく<span class="emphasis">完成</span>です。
+            </p>
+
+            <details>
+                <summary>倍速フィルタ</summary>
+                <p>
+                    Shotcutにおけるちょっとした小技があります。<br>
+                    <br>
+                    マクロでシートの切り替えをしていると、時々Excel画面がチラつくことがあります。<br>
+                    シートを切り替えた直後に起きます。<br>
+                    画面表示のラグが原因です。<br>
+                    他の場面では起きません。<br>
+                    <br>
+                    見栄えが悪いのでできれば除去したいところ。<br>
+                    そこで使うのが倍速フィルタです。<br>
+                    <br>
+                    映像を30倍速にする時、Shotcutでは30の倍数のフレーム(動画を構成する画像)だけを拾い上げ、他は捨てます。<br>
+                    この仕様を利用すれば、チラつくフレームを全部捨ててもらうことができます。<br>
+                    <br>
+                    シートを切り替えた直後のフレームが、チラつく可能性のある怪しいフレームです。<br>
+                    このチラつきそうなフレームを、30の倍数フレームの間に来るようトラックにセットして出力。<br>
+                    これで除去できます。
+                </p>
+
+                <figure>
+                    <img src="images/30xSpeedFilta.png">
+                </figure>
+
+                <p>
+                    <strong>残りの6575か所は?</strong><br>
+                    シートの切り替えが1秒ごとなので、チラつくフレームも1秒ごとに発生します。<br>
+                    今回の動画だとその1秒で30フレーム進みます。<br>
+                    言い換えると30フレームごとに1回チラつきが発生しているわけです。<br>
+                    <br>
+                    1つ目のチラつくフレームは15番フレームにセットしています。<br>
+                    次のチラつくフレームは15+30=45番フレーム付近にあります。<br>
+                    30番フレームと60番フレームの中間辺りにうまいこと収まってます。<br>
+                    その次のチラつきフレームも60番と90番の間に収まってます。<br>
+                    その次も、そのまた次も・・・。<br>
+                    つまり上図のように1か所セットしてしまえば、残り6575か所も全てセットできたも同然なわけです。<br>
+                    30倍速時に全て除去されます。
+                </p>
+
+                <p>
+                    このように倍速の仕様を利用して、狙ったフレームを取り出す手法を倍速フィルタと言います。<br>
+                    (ホントは言いません。筆者が勝手にそう呼んでるだけです。
+                    それと実際には、セットして出力してその動画をまたShotcutにドロップして30倍速にして・・・というややこしい手順を踏みます。)
+                </p>
+            </details>
+
+            <nav class="page-navigation">
+                <a href="BadApple6.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+                    <a href="BadApple2.html">2</a>
+                    <a href="BadApple3.html">3</a>
+                    <a href="BadApple4.html">4</a>
+                    <a href="BadApple5.html">5</a>
+                    <a href="BadApple6.html">6</a>
+
+                    <span class="current-page" aria-current="page">7</span>
+
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple8.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

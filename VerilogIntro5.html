@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 5/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(5 of 6)</small></h2>
+            <h3>電子サイコロ</h3>
+
+            <figure>
+                <video controls>
+                    <source src="videos/Dice.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>次は電子サイコロのVerilogソースコード。出目は4桁です。</figcaption>
+                <pre><code class="language-verilog" data-src="codes/DiceMain.v"></code></pre>
+            </figure>
+
+            <figure>
+                <figcaption>こっちはおまけ機能。おまけってのは本来これくらいのボリュームでいい。</figcaption>
+                <pre><code class="language-verilog" data-src="codes/DiceSub.v"></code></pre>
+            </figure>
+            
+            <p>
+                特に面白味のない設計ですが、しいて触れるなら1点です。<br>
+                ストップウォッチと同じやり方でチャタリング対策をしているところです。<br>
+                <br>
+                この電子サイコロは、ボタン押してからもう1回ボタンを押すまでの時間間隔が鍵となっています。<br>
+                時間間隔がそのまま出目になるからです。<br>
+                <br>
+                出目は10ナノ秒に1のペースでカウントアップします。<br>
+                例えば時間間隔が90ナノ秒なら出目は0009です。<br>
+                時間間隔がランダムであることが、出目のランダム性に直結しているのです。<br>
+                <br>
+                サンプリング周期20ミリ秒でチャタリング対策したとします。<br>
+                すると時間間隔は必ず20ミリ秒の倍数になります。<br>
+                <br>
+                サイコロのカウントは0000~9999まで、計100マイクロ秒で1周します。<br>
+                時間間隔が0マイクロ秒、100マイクロ秒、200マイクロ秒では、出目は全て0000です。<br>
+                100マイクロ秒の倍数秒では必ずそうなります。<br>
+                20ミリ秒はこの倍数秒に含まれています。<br>
+                なのでなんと、いくら押しても出目が必ず0000になってしまうのです。<br>
+                <br>
+                以上のことから、サンプリング周期20ミリ秒は却下なわけです。
+            </p>
+
+            <nav class="page-navigation">
+                <a href="VerilogIntro4.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="VerilogIntro1.html">1</a>
+                    <a href="VerilogIntro2.html">2</a>
+                    <a href="VerilogIntro3.html">3</a>
+                    <a href="VerilogIntro4.html">4</a>
+
+                    <span class="current-page" aria-current="page">5</span>
+
+                    <a href="VerilogIntro6.html">6</a>
+                </div>
+
+                <a href="VerilogIntro6.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

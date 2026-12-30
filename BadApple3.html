@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 3/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(3 of 8)</small></h2>
+            <h3>2.動画を画像に変換</h3>
+            <p>
+                取ってきた動画ファイルを画像ファイルに変換します。<br>
+                筆者はShotcutという動画編集ソフトを使って変換しました。
+            </p>
+
+            <figure>
+                <figcaption>
+                    Shotcutに動画ファイルをドラッグ&ドロップ。
+                </figcaption>
+
+                <img src="images/ShotcutAndData.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    設定→映像モード→カスタム→追加。
+                </figcaption>
+
+                <img src="images/ShotcutPixel.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    お好みで解像度、アスペクト比、フレームレートを選択。<br>
+                    (筆者は328×184、フレームレート30を選択。)
+                </figcaption>
+
+                <img src="images/ShotcutPixelWindow.png">
+            </figure>
+
+            <figure>
+                <figcaption>
+                    PPMを選択してファイルの書き出し。ファイル名はたぶんなんでもいいです。<br>
+                    (筆者はファイル名BadAppleにしました。)
+                </figcaption>
+
+                <img src="images/ShotcutPPMOutput.png">
+            </figure>
+
+            <p>
+                BadApple-00001.ppm ~ BadApple-06576.ppmの合計6576個(個数は多少ズレるかも?)のファイルが作られます。<br>
+                ppmは画像ファイルです。<br>
+                たぶんうまく開けないと思いますが、問題ありません。
+            </p>
+            <details>
+                <summary>
+                    Q.なんで画像データにするのか？<br>
+                    　A.圧縮されているデータを展開するため。
+                </summary>
+
+                <p>
+                    動画データは非常に重いです。<br>
+                    なので圧縮をしています。<br>
+                    代表的な圧縮形式(コーデック)はH.264です。他にH.265もあります。<br>
+                    コーデックを経て1つの動画ファイルになります。<br>
+                    拡張子はmp4が主流です。<br>
+                    mp4は圧縮状態のファイルなわけですね。<br>
+                    <br>
+                    筆者の二次創作を完成させるために必須なこと。<br>
+                    それはExcelに動画データを理解させることです。<br>
+                    しかし、圧縮状態のmp4をExcelに突っ込んでも、Excelは理解してくれません。<br>
+                    圧縮を元に戻す、つまりデータを展開する機能が無いので。<br>
+                    展開は筆者のほうでやらないといけません。<br>
+                    ところがこの展開という作業、実はけっこうな極悪難易度。<br>
+                    <br>
+                    コーデックにはありとあらゆる技術が施されています。<br>
+                    ランレングス符号化、ハフマン符号化、算術符号化、予測符号化、エントロピー符号化、離散コサイン変換、etc...<br>
+                    これらを展開するためにスクリプトを自力で組む、というのは困難を極めます。<br>
+                    人間の為せる業ではありません。<br>
+                    <br>
+                    ・・・ではどうするか?<br>
+                    非圧縮のファイル形式に変換してしまえばよいのです。<br>
+                    <br>
+                    先述した通り、動画はパラパラ漫画のすごいバージョンです。<br>
+                    大量の画像の集合体です。圧縮されて複雑に絡み合っています。<br>
+                    それらを1枚1枚画像ファイルに分けてしまえば、圧縮がほどけて展開の手間はゼロになります。<br>
+                    <br>
+                    画像ファイルには様々な拡張子があります。<br>
+                    何を選ぶかなんですが、jpgやpngは避けたほうがよいです。<br>
+                    なぜならこれらは圧縮状態のファイルだからです。<br>
+                    圧縮データは展開する必要があるのですが、実はこれがけっこうな極悪難易度。<br>
+                    コーデックにはありとあらゆる技術が施されており、ランレングス符号化、ハフマン符号化(以下略)<br>
+                    ・・・jpgやpngは避け、非圧縮であるppm形式を選ぶのがベストです。<br>
+                    <br>
+                    ppmは画像ファイルの拡張子の仲間です。<br>
+                    非常に古いファイル形式です。<br>
+                    jpgやpngのご先祖様のような存在です。<br>
+                    今ではほとんど使われず、ほぼ化石と言ってもいいです。<br>
+                    しかし古典的なファイルであるがゆえ、構造がシンプルでそしてなにより非圧縮です。<br>
+                    Excelが理解できるファイル形式です。<br>
+                    これなら先に進めます。
+                </p>
+            </details>
+            
+
+            <nav class="page-navigation">
+                <a href="BadApple2.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+                    <a href="BadApple2.html">2</a>
+
+                    <span class="current-page" aria-current="page">3</span>
+
+                    <a href="BadApple4.html">4</a>
+                    <a href="BadApple5.html">5</a>
+                    <a href="BadApple6.html">6</a>
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple4.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

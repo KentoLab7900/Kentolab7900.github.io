@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 5/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(5 of 8)</small></h2>
+            <h3>4.ドットアートを作成</h3>
+            <p>
+                ようやくExcelでの作業に入れます。<br>
+                やることはただ1つ。<br>
+                VBAでマクロをこしらえることです。<br>
+                データを読み込んで、どのセルをどの色で塗り潰せばいいか判断する、そういうマクロです。
+            </p>
+
+            <p>
+                組んだマクロは2つ。<br>
+                マスターマクロとサブマクロです。
+            </p>
+
+            <figure>
+                <figcaption>こっちがマスター。</figcaption>
+                <pre><code class="language-vba" data-src="codes/BadAppleMaster.txt"></code></pre>
+
+                <figcaption>こっちがサブ。</figcaption>
+                <pre><code class="language-vba" data-src="codes/BadAppleSub.txt"></code></pre>
+            </figure>
+
+            <p>
+                マスターは管理者のような立場です。<br>
+                値を算出してサブに渡す、サブを実行する、実行後のサブを閉じる、といった役割があります。<br>
+                <br>
+                サブは労働者のような存在です。<br>
+                マスターの命令に従い、セルを塗り潰してせっせとドットアートを作る頑張り屋です。
+            </p>
+
+            <details>
+                <summary>
+                    Q.なんで2つのマクロにしたのか?<br>
+                    　A.機能ごとに分けたほうが分かりやすいため。
+                </summary>
+
+                <p>
+                    1つのマクロにまとめることは可能です。<br>
+                    でも2つに分けたほうが、人間が見たときにわりと分かりやすいです。<br>
+                    <br>
+                    マスターは上位の存在です。<br>
+                    外のファイルを開いて必要な情報を抜き取ったり、<br>
+                    ドットアートが描き込まれていくファイルを管理したりと、<br>
+                    他のファイルにやたらと干渉します。<br>
+                    <br>
+                    一方サブは外のファイルに干渉しません。<br>
+                    ドットアートのファイルにひたすら描き込んでいくだけです。<br>
+                    下位の存在です。<br>
+                    <br>
+                    このようにマスターとサブは機能や目的が異なります。<br>
+                    分けたほうが多少は可読性が上がります。<br>
+                    <br>
+                    また、開発段階では先にサブから作っていました。<br>
+                    サブを完成させて、そこに付け足す形でマスターの開発に着手。<br>
+                    が、1つのマクロのままだと、サブの重要構文に書き換えが必要なことに気付きました。<br>
+                    <br>
+                    「せっかく完成させて動くようになったサブを崩したくないな・・・。」<br>
+                    <br>
+                    というわけで、完成したサブはそのままキープしつつ、別ファイルでマスターを作った次第。<br>
+                    別ファイルであれば、完成済みのサブをマスターがCall関数で呼び出すだけで済みます。<br>
+                    中身を書き換えておらず、安心安全です。<br>
+                    (それでもちょっと書き換え必要でしたけどね。)
+                </p>
+            </details>
+
+            <details>
+                <summary>マスターは修正が必要かも</summary>
+
+                <p>
+                    今の仕様だと、マスターはppmファイルを1つ開きます。<br>
+                    ピクセル数の情報を抜き取るためです。<br>
+                    文字列を抜き取りたいのでメモ帳で開きます。<br>
+                    メモ帳の文字コードがANSIであれば大丈夫です。<br>
+                    ピクセル数がキレイに表示されるので、マスターは正しい値を取得できます。<br>
+                    <br>
+                    どんな文字コードが最適かを、メモ帳は自分で判断します。<br>
+                    判断の結果、ANSIを選んでくれれば問題ありません。<br>
+                    が、場合によってはUTF-8やUTF-16を選んでしまうこともあります。<br>
+                    そうなると文字化けが起きます。<br>
+                    マスターは正しい値を取得できず、エラーが起きます。<br>
+                    <br>
+                    解決策はあります。<br>
+                    情報をdmpファイルから取得する仕様に変える、という策です。<br>
+                    <br>
+                    dmpファイルはメモ帳用のファイルなので文字化けが起きません。<br>
+                    16進数データが必ずきれいに表示されます。<br>
+                    この16進数データから、元の文字列を復元すればよいのです。<br>
+                    ASCIIコード(アスキーコード)表を参照すれば復元できます。<br>
+                    すごく雑に言うと、16進数から2桁目の3を消せば元の数字になります。<br>
+                    30なら元の数字は0、37なら元の数字は7です。<br>
+                    必要なデータが100%手に入るので、マスターのエラーが解消されます。<br>
+                    <br>
+                    でもめんどくさいのでほったらかしの状態です。<br>
+                    修正はいつかやります。<br>
+                    たぶんやります。<br>
+                    もしかしたらやりません。
+                </p>
+            </details>
+
+            <figure>
+                <figcaption>マスターマクロを実行すると、映像のようにExcelが動作します。</figcaption>
+                <video controls>
+                    <source src="videos/MakeFrame.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <p>
+                塗り潰しの速度はほぼ動画の通り。<br>
+                人間には絶対に不可能な速さであり、プログラミングが現代の魔法と呼ばれる所以が分かります。<br>
+                ちなみにこのドットアート、1枚目はまっさらな状態から塗り潰しをしています。<br>
+                2枚目以降はシルエットの輪郭だけ塗り潰しをしています。<br>
+                1つ前の画像との差分を検出し、差分がある所だけ描き変えているからです。<br>
+                それ以外はコピペした塗り潰しを使い回しています。
+            </p>
+
+            <nav class="page-navigation">
+                <a href="BadApple4.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="BadApple1.html">1</a>
+                    <a href="BadApple2.html">2</a>
+                    <a href="BadApple3.html">3</a>
+                    <a href="BadApple4.html">4</a>
+
+                    <span class="current-page" aria-current="page">5</span>
+                    
+                    <a href="BadApple6.html">6</a>
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+                <a href="BadApple6.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > VBA > Bad Apple 1/8</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>ExcelでBad Apple!!を再現<small>(1 of 8)</small></h2>
+            <figure class="nicovideo-figure">
+                <figcaption>まずはぜひ、こちらの動画をご覧ください。</figcaption>
+
+                <div class="nicovideo-player">
+                    <script type="application/javascript"
+                            src="https://embed.nicovideo.jp/watch/sm41310981/script?w=720&h=405">
+                    </script>
+
+                    <noscript>
+                        <a href="https://www.nicovideo.jp/watch/sm41310981">
+                            【東方】エクセルの塗りつぶしで Bad Apple!! 再現してみた【Excel】
+                        </a>
+                    </noscript>
+                </div>
+            </figure>
+
+            <p>
+                これは筆者が制作したBad Appleの二次創作になります。<br>
+                本記事ではこれの作り方を解説し、最後にちょっとしたこぼれ話をしようと思います。
+            </p>
+
+            <h3>詳細に入る前に・・・</h3>
+            <p>
+                この二次創作は手作業で作ったものではありません。<br>
+                VBAを使ってほぼ自動で作ったものです。(自動なら3時間くらいで作れます)<br>
+                手作業だとたぶん4、50年はかかります。
+            </p>
+
+            <p>
+                自動でやったのは、
+            </p>
+                <ol>
+                    <li>エクセルのセルを小さな正方形にする</li>
+                    <li>塗り潰しでセルに1個ずつ色を付け、ドットアートを作る</li>
+                    <li>そのドットアートを各シート全てに作る</li>
+                    <li>シートを高速で切り替えてアニメーションにする</li>
+                </ol>
+            
+            <p>
+                です。<br>
+                <br>
+                パラパラ漫画のすごいバージョンです。<br>
+                とゆうか世の中にある動画は全て、正体はパラパラ漫画です。<br>
+                <br>
+                ・・・前置きはこの辺にして詳細へどうぞ。
+            </p>
+
+            <nav class="page-navigation">
+                <span class="no-page"></span>
+
+                <div class="page-numbers">
+                    <span class="current-page" aria-current="page">1</span>
+
+                    <a href="BadApple2.html">2</a>
+                    <a href="BadApple3.html">3</a>
+                    <a href="BadApple4.html">4</a>
+                    <a href="BadApple5.html">5</a>
+                    <a href="BadApple6.html">6</a>
+                    <a href="BadApple7.html">7</a>
+                    <a href="BadApple8.html">8</a>
+                </div>
+
+                <a href="BadApple2.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VBA.html" class="return">VBAの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

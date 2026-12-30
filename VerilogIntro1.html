@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 1/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(1 of 6)</small></h2>
+
+            <h3>作ったもの</h3>
+            <p>
+                Verilog HDL(ヴェリログ)でどんなものが作れるかをぜひ知っていただきたい。<br>
+                とゆうことで、まずは筆者が作ったものをご覧ください。<br>
+            </p>
+
+            <figure>
+                <figcaption>ボタンを押したら数値が増えるカウンタとか・・・</figcaption>
+                <video controls>
+                    <source src="videos/Counter.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>ストップウォッチとか・・・</figcaption>
+                <video controls>
+                    <source src="videos/StopWatch.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+            
+            <figure>
+                <figcaption>4桁の電子サイコロとか・・・</figcaption>
+                <video controls>
+                    <source src="videos/Dice.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>時計とか・・・</figcaption>
+                <video controls>
+                    <source src="videos/Timer.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <p>を、作りました。</p>
+
+            <p>
+                映像に移っている通り、Verilog HDLの正体は電気回路です。<br>
+                正確に言うと、電気回路の動きを決める設計ツールです。<br>
+                その正体はプログラミング言語に近いです。<br>
+                回路基板はストップウォッチや時計として動いていました。<br>
+                そう動けとVerilogで命令していたからです。
+            </p>
+
+            <details>
+                <summary>Verilog HDLのここがすごい</summary>
+                <p>
+                    電気回路は金属と絶縁体でできています。<br>
+                    カッチカチに固いです。ハードウェアと言います。<br>
+                    一度作ったら、後から動作を変えることはできません。<br>
+                    <br>
+                    映像の回路基板は全て同じものでした。<br>
+                    なのに、ある時はストップウォッチとして動き、またある時は時計として動いていました。<br>
+                    動作がコロコロ変わっていました。<br>
+                    <br>
+                    実は電気回路の世界には、後から動作を変えることのできる超特殊な部品があります。<br>
+                    CPLDやFPGAといった部品です。<br>
+                    Verilogの内容を覚えて、その通りに動く賢い部品です。<br>
+                    覚えた内容は後から書き換えが可能です。<br>
+                    Verilogを書き換えれば、その部品の動作も換わります。<br>
+                    同じ基板なのに動作がコロコロ変わっていたのは、その都度Verilogを書き換えていたからです。<br>
+                    <br>
+                    ハードウェアなのに、まるでソフトウェアのように動作をコロコロ変えられる。<br>
+                    これがVerilogのすごいポイントです。<br>
+                    (とゆうかCPLDやFPGAがすごいです。一体どういう原理なんでしょう?)
+                </p>
+            </details>
+
+            <nav class="page-navigation">
+                <span class="no-page"></span>
+
+                <div class="page-numbers">
+                    <span class="current-page" aria-current="page">1</span>
+
+                    <a href="VerilogIntro2.html">2</a>
+                    <a href="VerilogIntro3.html">3</a>
+                    <a href="VerilogIntro4.html">4</a>
+                    <a href="VerilogIntro5.html">5</a>
+                    <a href="VerilogIntro6.html">6</a>
+                </div>
+
+                <a href="VerilogIntro2.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

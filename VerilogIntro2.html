@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 2/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(2 of 6)</small></h2>
+
+            <h3>予備知識</h3>
+            <p>
+                なんの予備知識も無しにいきなりVerilogのソースコードを見せるのはあまりにもあんまりなので、少し説明します。<br>
+                <br>
+                前ページの映像では、ストップウォッチや時計をお見せしました。<br>
+                これらに共通して言えるのは、時間を測っているということ。<br>
+                <br>
+                先述のCPLDやFPGAは時間を見て動くのが大の得意です。<br>
+                とゆうか時間に縛られてます。<br>
+                時間が分からないとほぼ動けません。<br>
+                でもFPGA達本人には時間を知る術がありません。<br>
+                ではどうやって時間を測っているか。<br>
+                答えは発振器です。<br>
+                <br>
+                回路部品の中には、とても正確な周期で信号を生み出すやつらがいます。<br>
+                代表的なのは水晶発振器やMEMS発振器です。 
+            </p>
+
+            <figure>
+                <figcaption>
+                    こいつらの出す信号は下図みたいな感じです。<br>
+                    規則正しい信号で、クロック信号と呼ばれます。
+                </figcaption>
+                
+                <img src="images/pulse.png">
+            </figure>
+
+            <p>
+                1nsは1ナノセカンドとか1ナノ秒とか言います。<br>
+                1ナノ秒=0.000000001秒です。<br>
+                一瞬の世界です。<br>
+                <br>
+                波形は0Vと1Vを行ったり来たりしています。<br>
+                0→1Vに行くのを立ち上がりと言います。<br>
+                1→0Vに行くのを立ち下がりと言います。<br>
+                1回立ち上がりが起きてから次の立ち上がりまで10ナノ秒あります。<br>
+                周期10ナノ秒と言います。<br>
+                <br>
+                電気回路は立ち上がりが何回起きたかを数える能力があります。<br>
+                (もちろん立ち下がりを数えることもできます。)<br>
+                例えばどこかで立ち上がりを検知してそれを0回とします。<br>
+                そのあと1回立ち上がりを数えたとします。<br>
+                1回数えたので10ナノ秒です。<br>
+                10ナノ秒を測ったことになります。<br>
+                2回なら20ナノ秒です。<br>
+                3回なら30ナノ秒です。<br>
+                1億回なら1000000000ナノ秒=1秒です。<br>
+                1秒を測ったことになります。<br>
+                これを60回繰り返せば1分が測れます。<br>
+                それを60回繰り返せば1時間が測れます。<br>
+                24回繰り返せば1日が測れます。<br>
+                時計の完成です。
+            </p>
+
+            <h3>Verilogでどう書いているか</h3>
+            
+            <p>
+                立ち上がりを数えろとか、1秒を測れとか、いちいち命令しないと回路は動いてくれません。<br>
+                Verilogで命令します。
+            </p>
+
+            <figure>
+                <figcaption>
+                    例えば1秒を測るVerilogはこんな感じ。(微妙に間違ってる。)
+                </figcaption>
+                
+                <pre><code class="language-verilog" data-src="codes/1secondIncorrect.txt"></code></pre>
+            </figure>
+
+            <p>
+                alwaysはVerilogでよく使うシンタックスです。<br>
+                合図を受けたら必ずbegin~endの記述を実行しろ、というやつです。<br>
+                <br>
+                posedgeはポジティブエッジです。<br>
+                信号の立ち上がりを意味します。<br>
+                <br>
+                CLKはここではクロック信号を意味します。<br>
+                まとめるとalways @(posedge CLK)は、クロック信号が立ち上がったらbegin~endを実行しろ、という意味になります。<br>
+                <br>
+                今回のクロック信号は周期10ナノ秒です。<br>
+                10ナノ秒に一回のリズムでbegin~endを実行することになります。<br>
+                <br>
+                begin~endの中身は、countを1ずつ増やす動作です。<br>
+                10ナノ秒に1回のペースでcountが増え、1億まで増えたらまた0に戻ります。<br>
+                count=1億のとき、10ナノ秒×1億=10×0.000000001×100000000=1秒です。<br>
+                countを使って1秒を測れています。
+            </p>
+
+            <details>
+                <summary>ソースコードが間違ってる</summary>
+                <figure>
+                    <figcaption>
+                        正しいソースコードはこっち。
+                    </figcaption>
+                    
+                    <pre><code class="language-verilog" data-src="codes/1secondCorrect.txt"></code></pre>
+                </figure>
+
+                <p>
+                    count=1億はたしかに1秒です。<br>
+                    しかしその瞬間にcount=0に戻るわけではありません。<br>
+                    10ナノ秒経ってからです。<br>
+                    countは0→1、1→2への変化に必ず10ナノ秒かかります。<br>
+                    1億→0への変化も例外ではありません。<br>
+                    これだとcountの周期は1.00000001秒になります。<br>
+                    目標である周期1秒に対して0.00000001秒の誤差です。<br>
+                    時計だと3年で1秒ズレます。(意外と大丈夫だな・・・。)<br>
+                    <br>
+                    count=99999999で頭打ちにすればこのズレを解消できます。<br>
+                    count=99999999のとき、999999990ナノ秒経過しています。<br>
+                    その10ナノ秒後にcount=0に戻ります。<br>
+                    countの周期は999999990ナノ秒+10ナノ秒=1000000000ナノ秒=1秒です。<br>
+                    countの周期をピッタリ1秒にできています。<br>
+                    <br>
+                    いきなり99999999という数値を出すと混乱するので、最初は100000000で説明しました。
+                </p>
+            </details>
+
+            <nav class="page-navigation">
+                <a href="VerilogIntro1.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="VerilogIntro1.html">1</a>
+
+                    <span class="current-page" aria-current="page">2</span>
+
+                    <a href="VerilogIntro3.html">3</a>
+                    <a href="VerilogIntro4.html">4</a>
+                    <a href="VerilogIntro5.html">5</a>
+                    <a href="VerilogIntro6.html">6</a>
+                </div>
+
+                <a href="VerilogIntro3.html" class="next-page">次のページへ</a>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>

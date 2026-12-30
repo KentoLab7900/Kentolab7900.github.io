@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Kento Lab. > Verilog HDL > Intro 6/6</title>
+        <link rel="icon" type="image/png" href="images/favicon.png">
+        <link rel="stylesheet" href="css/common.css">
+        <link rel="stylesheet" href="css/article.css">
+
+        <!-- Highlight.jsのCSS -->
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/vs2015.min.css">
+        <!-- Highlight.js本体 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js" defer></script>
+        <!-- DOS言語定義（certutil用） -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/dos.min.js" defer></script>
+        <!-- UWSC言語定義 -->
+        <script src="js/uwsc.js" defer></script>
+        <!-- VBA言語定義 -->
+        <script src="https://cdn.jsdelivr.net/gh/dullin/highlightjs-vba@master/dist/vba.min.js" defer></script>
+        <!-- Verilog言語定義 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/languages/verilog.min.js" defer></script>
+        <script src="js/common.js" defer></script>
+        <script src="js/code-loader.js" defer></script>
+    </head>
+
+    <body>
+        <header id="header"></header>
+
+        <main>
+            <h2>初めてのVerilog HDL設計<small>(6 of 6)</small></h2>
+
+            <h3>時計</h3>
+
+            <figure>
+                <video controls>
+                    <source src="videos/Timer.mp4" type="video/mp4">
+                        お使いのブラウザは動画再生に対応していません。
+                </video>
+            </figure>
+
+            <figure>
+                <figcaption>最後は時計のVerilogソースコード。</figcaption>
+                <pre><code class="language-verilog" data-src="codes/Timer.v"></code></pre>
+            </figure>
+
+            <p>
+                1か所、特筆すべき設計があるので解説します。
+            </p>
+
+            <figure>
+                <figcaption>時計を作れと言われたら、パッと浮かぶコードはこんな感じ。</figcaption>
+                <pre><code class="language-verilog" data-src="codes/TimerIncorrect.v"></code></pre>
+            </figure>
+            
+            <p>
+                しかし、クロック信号以外のトリガーがalwaysの中にたくさんあります。<br>
+                不具合の温床です。<br>
+                どうにかしてクロック信号トリガーに統一しないといけません。<br>
+                頭をひねった結果、ここでも4年前(2022年)のけんと君は賢いやり方を思いついていたようです。<br>
+            </p>
+
+            <figure>
+                <figcaption>そのコードを簡略化して抜粋するとこんな感じ。</figcaption>
+                <pre><code class="language-verilog" data-src="codes/TimerCorrect.v"></code></pre>
+            </figure>
+
+            <p>
+                Secondで1秒を測る所までは一緒です。<br>
+                その次の何時何分何秒を全てすっ飛ばし、Dayでいきなり1日を測ってます。<br>
+                <br>
+                60×60×24=86400です。<br>
+                1日=86400秒です。<br>
+                Dayは86400 - 1まで増えるやつなので1日を測れてます。<br>
+                <br>
+                Dayに整数除算と剰余算を施すことで、時間、分、秒を取り出しています。<br>
+                整数除算は余りを切り捨てる割り算、剰余算は余りだけ取り出して商を捨てる割り算です。<br>
+                <br>
+                適当にDay=49217秒辺りを例に説明します。<br>
+                /が整数除算、%が剰余算を表します。<br>
+                <br>
+                1時間=60秒×60分=3600秒です。<br>
+                49217 / 3600 = 13です。<br>
+                13時が取り出せました。<br>
+                <br>
+                49217 % 3600 = 617です。<br>
+                13時間を取り除いた残りの秒数は617秒ということです。<br>
+                商である13を捨ててるわけですから合ってます。<br>
+                617 / 60 = 10です。<br>
+                10分が取り出せました。<br>
+                <br>
+                617 - 60 * 10 = 17です。<br>
+                17秒が取り出せました。<br>
+                49217 % 60 = 17でも取り出せます。<br>
+                49217から商の820分を取り除いているので残るのは秒数だけです。<br>
+                結果は同じです。<br>
+                <br>
+                以上の演算から、Day=49217秒が13時10分17秒であることが分かりました。<br>
+                <br>
+                Dayがいかなる数字であろうとも、この演算は正しい結果を返します。<br>
+                丸一日正しく動き続けるということです。<br>
+                今日も明日も明後日も動き続ける、ごく普通の時計ということです。<br>
+                <br>
+                (すごいアイデア思いついた！天才だ！とかはしゃいでいましたが、ソフトウェアの世界では常識の演算らしいです。これは低レベルな例ですが、もっと高レベルな世界においても、自分のアイデアがことごとく先を越されてるってのは技術者あるあるです。)
+            </p>
+
+            <details>
+                <summary>時計の精度</summary>
+                <p>
+                    筆者の手持ちの回路基板はBASYS3というやつです。<br>
+                    DSC1033CC1-100.0000Tという発振器が実装されてます。<br>
+                    10ナノ秒のクロック信号を出力します。<br>
+                    ただし、ピッタリ10ナノ秒ではありません。<br>
+                    微妙に誤差があります。<br>
+                    その誤差をもとに計算すると、この時計は1日で4秒ほどズレます。
+                </p>
+            </details>
+
+            <details>
+                <summary>動くけど嫌われるコード</summary>
+                <figure>
+                    <figcaption>さっきのNGコードは、</figcaption>
+                    <pre><code class="language-verilog" data-src="codes/TimerIncorrect.v"></code></pre>
+                </figure>
+
+                <figure>
+                    <figcaption>こう修正することもできます。</figcaption>
+                    <pre><code class="language-verilog" data-src="codes/TimerBad.v"></code></pre>
+                </figure>
+
+                <p>
+                    素直でよろしいって感じの設計ですが、ifの中にif、その中にifって感じになってます。<br>
+                    こういう入れ子をネストと言います。<br>
+                    深いネストは嫌われがちです。<br>
+                    読みづらいので。
+                </p>
+            </details>
+
+            <h3>総評</h3>
+            <p>
+                回路設計をしたのが2022年。<br>
+                この記事を書いたのが2026年。<br>
+                4年振りに自分のVerilogを読み返したわけですが、はあ?の連続でした。<br>
+                ド素人丸出しの設計と天才的な設計が入り乱れ、奇想天外。<br>
+                途中で別人と入れ替わったのかな?と疑うレベルでした。<br>
+                この気持ち悪い設計の裏には人智を越えた設計思想が隠れているのか、それとも単にアホなのか判別できない。<br>
+                そんな場面が多々ありました。<br>
+                大元の設計、if文の構成、変数のネーミングセンス、コメントのセンス、インデント等々、ツッコミどころ満載です。<br>
+                しかしVerilog初挑戦の頃だったので、ド素人のわりにはよく頑張ったなと褒めてやりたい気もします。<br>
+                <br>
+                以上。
+            </p>
+
+            <nav class="page-navigation">
+                <a href="VerilogIntro5.html" class="prev-page">前のページへ</a>
+
+                <div class="page-numbers">
+                    <a href="VerilogIntro1.html">1</a>
+                    <a href="VerilogIntro2.html">2</a>
+                    <a href="VerilogIntro3.html">3</a>
+                    <a href="VerilogIntro4.html">4</a>
+                    <a href="VerilogIntro5.html">5</a>
+
+                    <span class="current-page" aria-current="page">6</span>
+                </div>
+
+                <span class="no-page"></span>
+            </nav>
+
+            <a href="VerilogHDL.html" class="return">Verilog HDLの記事一覧へ戻る</a>
+        </main>
+
+        <footer id="footer"></footer>
+    </body>
+</html>
