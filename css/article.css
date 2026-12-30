@@ -1,0 +1,224 @@
+html {
+    overflow-anchor: none;
+}
+
+h2{
+    border-left:3px solid #60A5FA;
+    padding-left:10px;
+}
+
+h3{
+    margin-top:40px;
+    margin-bottom:0px;
+    border-left:3px solid #60A5FA;
+    padding-left:10px;
+}
+
+.emphasis {
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+figure{
+    margin-left:0;
+}
+
+img{
+    max-width:85%;
+    border:2px solid #60A5FA;
+    border-radius: 6px;
+}
+
+.image-container {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.image-container img {
+    width: 50%;
+    height: auto;
+}
+
+video {
+    max-width: 80%;
+    border: 2px solid #60A5FA;
+}
+
+.nicovideo-player iframe {
+    width: 100% !important;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    border: 2px solid #60A5FA;
+}
+
+details {
+    width:fit-content;
+    margin-bottom:30px;
+    border: 1px solid #60A5FA;
+    border-radius: 8px;
+}
+
+ details:not([open]) {
+    box-shadow: 0 3px 0 #60A5FA;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+    font-size:1em;
+    padding:12px 16px;
+}
+
+details > p,
+details > img,
+details > figure{
+    padding:0px 15px;
+} 
+
+pre{
+    width:fit-content;
+    margin-top:0px;
+    max-width:100%;
+}
+
+.page-navigation {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.prev-page,
+.next-page {
+    color: #FFFFFF !important;
+    text-decoration: none;
+    padding: 10px 16px;
+    background-color: #60A5FA;
+    border-radius: 6px;
+    white-space:nowrap;
+    font-weight:bold;
+}
+
+.prev-page {
+    justify-self: start;
+}
+
+.next-page {
+    justify-self: end;
+}
+
+.prev-page:hover,
+.next-page:hover{
+    background-color: #93C5FD;
+}
+
+.page-numbers{
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.page-numbers > a{
+    color:#1E293B;
+    padding:0px 3px;
+    border-bottom:2px solid #60A5FA;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+.page-numbers > a:hover{
+    color:#60A5FA;
+}
+
+.return{
+    display:block;
+
+    width:fit-content;
+    padding: 10px 16px;
+    margin-top:40px;
+    margin-inline:auto;
+
+    color: #FFFFFF !important;
+    background-color: #60A5FA;
+
+    border-radius: 6px;
+    white-space:nowrap;
+    text-decoration: none;
+}
+
+.return:hover{
+    background-color: #93C5FD;
+}
+
+/* VBA,UWSCコードブロック全体 */
+pre:has(code.language-vba),
+pre:has(code.language-uwsc),
+pre:has(code.language-verilog) {
+    background-color: #1E1E1E;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+/* VBA,UWSCコード本体 */
+code.language-vba,
+code.language-uwsc,
+code.laxnguage-verilog {
+    background: transparent !important;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* CONST、DIM */
+code.language-uwsc .hljs-meta {
+    color: #F48771;
+}
+
+/* 関数 */
+code.language-uwsc .hljs-built_in {
+    color: #DCDCAA;
+}
+
+/* コメント */
+code.language-uwsc .hljs-comment {
+    color: #808080 !important;
+}
+
+/* 文字列 */
+code.language-uwsc .hljs-string {
+    color: #9CDCFE;
+}
+
+/* FOR・NEXT */
+code.language-uwsc .hljs-keyword {
+    color: #FFFF00;
+}
+
+/* TO */
+code.language-uwsc .hljs-operator {
+    color: #C586C0;
+}
+
+/* 丸括弧 */
+code.language-uwsc .hljs-punctuation {
+    color: #C586C0;
+}
+
+/* 角括弧 */
+code.language-uwsc .hljs-attr {
+    color: #569CD6;
+}
+
+/* 数値 */
+code.language-uwsc .hljs-number {
+    color: #B5CEA8;
+}
+
+/* DOSコードブロック全体 */
+pre:has(code.language-dos){
+    border-radius:8px;
+    overflow:hidden;
+}

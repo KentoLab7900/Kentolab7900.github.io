@@ -1,0 +1,83 @@
+h2{
+    border-left: 3px solid #60A5FA;
+    padding-left:10px;
+}
+
+img{
+    width:150px;
+}
+
+.image-VBA{
+    border-radius:10px;
+}
+
+.image-VerilogHDL{
+    border-radius:75px;
+}
+
+.description{
+    padding:0 20px;
+    margin-top:20px;
+    background-color:#60A5FA;
+    border-radius:12px;
+}
+
+.marquee{
+    overflow:hidden;
+}
+
+.marquee-track{
+    display:flex;
+    width:max-content;
+    gap:200px;
+    will-change:transform;
+}
+
+.marquee-track p{
+    flex:0 0 auto;
+    font-size:20px;
+    white-space:nowrap;
+    margin:15px 0px;
+}
+
+.article-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.article-card{
+    display:flex;
+    width:230px;
+    height:155px;
+    border:3px solid #60A5FA;
+    border-radius:10px;
+    padding:20px;
+    box-shadow:6px 6px 7px rgba(30, 41, 59, 0.6);
+    transition:opacity 0.2s, transform 0s, box-shadow 0s;
+}
+
+.article-card:hover {
+    opacity: 0.6;
+}
+
+.article-card:active{
+    transform:translateX(6px) translateY(6px);
+    box-shadow:0 0 7px rgba(30, 41, 59, 0.6);
+} 
+
+a{
+    color:#1E293B;
+    text-decoration: none;
+}
+
+figure{
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    margin:0px;
+}
+
+figcaption{
+    text-wrap:nowrap;
+}

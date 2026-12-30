@@ -1,0 +1,86 @@
+*{
+    box-sizing:border-box;
+}
+
+:root{
+    interpolate-size:allow-keywords;
+}
+
+body{
+    margin:0;
+    background-color:#FFFFFF;
+    color:#1E293B;
+    font-family:sans-serif;
+    line-height:1.7;
+}
+
+header{
+    /* レイアウト */
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    /* サイズ */
+    max-width:1100px;
+    padding:20px 24px;
+    margin:0px auto;
+
+    /* 配置 */
+    position:sticky;
+    top:0;
+    z-index:100;
+
+    /* 装飾 */
+    background-color:#FFFFFF;
+    border-bottom:2px solid #60A5FA;
+}
+
+header h1{
+    padding:0 10px;
+    margin:0 20px 0px 0px;
+    background-color: #60A5FA;
+    border-radius:12px;
+    white-space:nowrap;
+}
+
+header h1:hover{
+    background-color:#93C5FD;
+}
+
+header h1 a{
+    color:#FFFFFF;
+    text-decoration:none;
+}
+
+header nav{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+}
+
+header nav a{
+    color:#1E293B;
+    text-decoration:none;
+    font-weight:bold;
+}
+
+header nav a:hover{
+    color:#60A5FA;
+}
+
+header span{
+    font-weight:bold;
+}
+
+main{
+    max-width:1100px;
+    margin:0px auto 40px;
+    padding:0 24px;
+}
+
+footer{
+    max-width:1100px;
+    padding:0px 24px;
+    margin:0px auto 0px;
+    border-top:2px solid #60A5FA;
+}
