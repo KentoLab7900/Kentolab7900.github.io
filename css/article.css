@@ -222,3 +222,26 @@ pre:has(code.language-dos){
     border-radius:8px;
     overflow:hidden;
 }
+
+@media(max-width:600){
+    .page-navigation{
+        grid-template-columns:1fr 1fr;
+        row-gap:15px;
+    }
+
+    .prev-page {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .next-page {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .page-numbers {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: center;
+    }
+}
