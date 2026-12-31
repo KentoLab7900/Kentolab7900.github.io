@@ -223,7 +223,7 @@ pre:has(code.language-dos){
     overflow:hidden;
 }
 
-@media(max-width:600){
+@media(max-width:600px){
     .page-navigation{
         grid-template-columns:1fr 1fr;
         row-gap:15px;
