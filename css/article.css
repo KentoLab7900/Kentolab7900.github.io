@@ -24,7 +24,7 @@ figure{
 }
 
 img{
-    max-width:85%;
+    max-width:70%;
     border:2px solid #60A5FA;
     border-radius: 6px;
 }
@@ -42,8 +42,12 @@ img{
 }
 
 video {
-    max-width: 80%;
+    max-width: 90%;
     border: 2px solid #60A5FA;
+}
+
+video:fullscreen {
+    border: none;
 }
 
 .nicovideo-player iframe {
@@ -56,6 +60,7 @@ video {
 
 details {
     width:fit-content;
+    max-width:100%;
     margin-bottom:30px;
     border: 1px solid #60A5FA;
     border-radius: 8px;
@@ -155,17 +160,19 @@ pre{
 /* VBA,UWSCコードブロック全体 */
 pre:has(code.language-vba),
 pre:has(code.language-uwsc),
-pre:has(code.language-verilog) {
+pre:has(code.language-verilog),
+pre:has(code.language-dos) {
     background-color: #1E1E1E;
     border-radius: 8px;
-    padding: 20px;
+    padding: 5px;
     overflow-x: auto;
 }
 
 /* VBA,UWSCコード本体 */
 code.language-vba,
 code.language-uwsc,
-code.laxnguage-verilog {
+code.language-verilog,
+code.language-dos {
     background: transparent !important;
     font-family: Consolas, monospace;
     font-size: 14px;
@@ -224,6 +231,14 @@ pre:has(code.language-dos){
 }
 
 @media(max-width:600px){
+    img{
+        max-width:90%;
+    }
+
+    video {
+        max-width: 95%;
+    }
+
     .page-navigation{
         grid-template-columns:1fr 1fr;
         row-gap:15px;
@@ -243,5 +258,6 @@ pre:has(code.language-dos){
         grid-column: 1 / -1;
         grid-row: 2;
         justify-content: center;
+        gap:15px;
     }
 }
