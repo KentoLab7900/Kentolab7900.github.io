@@ -21,6 +21,7 @@ h3{
 
 figure{
     margin-left:0;
+    margin-right:0;
 }
 
 img{
@@ -232,11 +233,11 @@ pre:has(code.language-dos){
 
 @media(max-width:600px){
     img{
-        max-width:90%;
+        max-width:100%;
     }
 
     video {
-        max-width: 95%;
+        max-width: 100%;
     }
 
     .page-navigation{
