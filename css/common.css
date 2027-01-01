@@ -32,19 +32,19 @@ header{
 
     /* 装飾 */
     background-color:#FFFFFF;
-    border-bottom:2px solid #60A5FA;
+    border-bottom:2px solid #7BB6FC;
 }
 
 header h1{
     padding:0 10px;
     margin:0 20px 0px 0px;
-    background-color: #60A5FA;
+    background-color: #7BB6FC;
     border-radius:12px;
     white-space:nowrap;
 }
 
 header h1:hover{
-    background-color:#93C5FD;
+    background-color:color-mix(in srgb,#7BB6FC 75%,white);
 }
 
 header h1 a{
@@ -65,7 +65,7 @@ header nav a{
 }
 
 header nav a:hover{
-    color:#60A5FA;
+    color:#7BB6FC;
 }
 
 header span{
@@ -82,5 +82,32 @@ footer{
     max-width:1100px;
     padding:0px 24px;
     margin:0px auto 0px;
-    border-top:2px solid #60A5FA;
+    border-top:2px solid #7BB6FC;
+}
+
+.footer-items{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+}
+.footer-items p{
+    padding:10px 25px;
+    border-right:2px solid #7BB6FC;
+    text-wrap:nowrap;
+}
+
+.footer-items a{
+    height:fit-content;
+}
+
+.footer-items a:hover{
+    opacity:70%;
+}
+
+.footer-items img{
+    display:block;
+    height:40px;
+    max-width:40px;
+    border-radius:10px;
 }

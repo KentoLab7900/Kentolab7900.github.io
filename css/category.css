@@ -1,5 +1,5 @@
 h2{
-    border-left: 3px solid #60A5FA;
+    border-left: 3px solid #7BB6FC;
     padding-left:10px;
 }
 
@@ -18,7 +18,7 @@ img{
 .description{
     padding:0 20px;
     margin-top:20px;
-    background-color:#60A5FA;
+    background-color:#7BB6FC;
     border-radius:12px;
 }
 
@@ -50,7 +50,7 @@ img{
     display:flex;
     width:230px;
     height:155px;
-    border:3px solid #60A5FA;
+    border:3px solid #7BB6FC;
     border-radius:10px;
     padding:20px;
     box-shadow:6px 6px 7px rgba(30, 41, 59, 0.6);
