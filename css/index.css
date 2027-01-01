@@ -124,26 +124,31 @@ h2,h3{
     border-radius:50%;
 }
 
-.category-items:has(.category-links a[href="VBA.html"]:hover)  .image-VBA,
-.category-items:has(.category-links a[href="VerilogHDL.html"]:hover) .image-VerilogHDL,
+@media(min-width:601px){
+    .category-items:has(.category-links a[href="VBA.html"]:hover)  .image-VBA,
+    .category-items:has(.category-links a[href="VerilogHDL.html"]:hover) .image-VerilogHDL
+    /* .category-items:has(.category-links a[href="WebDesign.html"]:hover) .image-WebDesign,
+    .category-items:has(.category-links a[href="RPA.html"]:hover) .image-RPA,
+    .category-items:has(.category-links a[href="Movie.html"]:hover) .image-Movie,
+    .category-items:has(.category-links a[href="JuniorMath.html"]:hover) .image-JuniorMath,
+    .category-items:has(.category-links a[href="JuniorScience.html"]:hover) .image-JuniorScience,
+    .category-items:has(.category-links a[href="JuniorEnglish.html"]:hover) .image-JuniorEnglish,
+    .category-items:has(.category-links a[href="HighMath.html"]:hover) .image-HighMath,
+    .category-items:has(.category-links a[href="HighPhysics.html"]:hover) .image-HighPhysics,
+    .category-items:has(.category-links a[href="HighChemistry.html"]:hover) .image-HighChemistry,
+    .category-items:has(.category-links a[href="HighEnglish.html"]:hover) .image-HighEnglish,
+    .category-items:has(.category-links a[href="cooking.html"]:hover) .image-cooking,
+    .category-items:has(.category-links a[href="walking.html"]:hover) .image-walking,
+    .category-items:has(.category-links a[href="music.html"]:hover) .image-music,
+    .category-items:has(.category-links a[href="fitness.html"]:hover) .image-fitness,
+    .category-items:has(.category-links a[href="diet.html"]:hover) .image-diet,
+    .category-items:has(.category-links a[href="breakout.html"]:hover) .image-breakout,
+    .category-items:has(.category-links a[href="RPG.html"]:hover) .image-RPG{ */{
+        opacity: 1;
+    }
+}
+
 .category-items:has(.category-links span:hover) .image-Construction{
-/* .category-items:has(.category-links a[href="WebDesign.html"]:hover) .image-WebDesign,
-.category-items:has(.category-links a[href="RPA.html"]:hover) .image-RPA,
-.category-items:has(.category-links a[href="Movie.html"]:hover) .image-Movie,
-.category-items:has(.category-links a[href="JuniorMath.html"]:hover) .image-JuniorMath,
-.category-items:has(.category-links a[href="JuniorScience.html"]:hover) .image-JuniorScience,
-.category-items:has(.category-links a[href="JuniorEnglish.html"]:hover) .image-JuniorEnglish,
-.category-items:has(.category-links a[href="HighMath.html"]:hover) .image-HighMath,
-.category-items:has(.category-links a[href="HighPhysics.html"]:hover) .image-HighPhysics,
-.category-items:has(.category-links a[href="HighChemistry.html"]:hover) .image-HighChemistry,
-.category-items:has(.category-links a[href="HighEnglish.html"]:hover) .image-HighEnglish,
-.category-items:has(.category-links a[href="cooking.html"]:hover) .image-cooking,
-.category-items:has(.category-links a[href="walking.html"]:hover) .image-walking,
-.category-items:has(.category-links a[href="music.html"]:hover) .image-music,
-.category-items:has(.category-links a[href="fitness.html"]:hover) .image-fitness,
-.category-items:has(.category-links a[href="diet.html"]:hover) .image-diet,
-.category-items:has(.category-links a[href="breakout.html"]:hover) .image-breakout,
-.category-items:has(.category-links a[href="RPG.html"]:hover) .image-RPG{ */
     opacity: 1;
 }
 
@@ -173,4 +178,45 @@ h2,h3{
 
 .latest-article-list a:hover{
     color:#FFFFFF;
+}
+
+@media (max-width: 600px) {
+    /* スマホ版：画像の自動切り替え */
+    /* 画像が2枚あるカテゴリ */
+    .category-image:has(> img:nth-of-type(2)) > img:not(.image-Construction) {
+        animation: image-switch 6s infinite;
+    }
+
+    .category-image:has(> img:nth-of-type(2)) > img:nth-of-type(2):not(.image-Construction) {
+        animation-delay: 3s;
+    }
+
+    /* 画像が1枚だけのカテゴリ */
+    .category-image:not(:has(> img:nth-of-type(2))) > img:not(.image-Construction) {
+        opacity: 1;
+    }
+
+    .category-items:has(.category-links span:hover) .category-image > img:not(.image-Construction) {
+        animation: none;
+        opacity: 0;
+    }
+
+    /* スマホ版ではカテゴリを縦並びにする */
+    .category-list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* 2枚用：3秒ずつ表示 */
+@keyframes image-switch {
+    0% {
+        opacity: 0;
+    }
+    12.5%, 37.5% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
 }
