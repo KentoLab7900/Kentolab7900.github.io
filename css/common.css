@@ -93,8 +93,8 @@ footer{
     gap:25px;
 }
 .footer-items p{
-    padding:10px 25px;
-    border-right:2px solid #7BB6FC;
+    margin:25px;
+    border-bottom:2px solid #7BB6FC;
     text-wrap:nowrap;
 }
 
